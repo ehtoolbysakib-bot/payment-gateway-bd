@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>অ্যাডমিন প্যানেল</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--pk:#e2136e;--pk-d:#c00f5c;--ng:#f15b25;--green:#27ae60;--blue:#3498db;--yellow:#f39c12;}
+    body{font-family:'Hind Siliguri','Segoe UI',sans-serif;min-height:100vh;background:#f0f2f5;}
+
+    /* ===== LOGIN ===== */
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e2136e 0%,#c00f5c 45%,#8a003a 100%);padding:1rem;}
+    .login-card{background:white;border-radius:24px;padding:2.8rem 2.2rem;width:100%;max-width:390px;box-shadow:0 25px 60px rgba(0,0,0,0.25);text-align:center;}
+    .login-icon{width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,var(--pk),#ff6b9d);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2.1rem;color:white;box-shadow:0 10px 30px rgba(226,19,110,0.45);}
+    .login-card h1{font-size:1.55rem;font-weight:800;color:#1a1a1a;margin-bottom:0.3rem;}
+    .login-card p{font-size:0.85rem;color:#bbb;margin-bottom:2rem;}
+    .inp-group{text-align:left;margin-bottom:1.1rem;}
+    .inp-group label{font-size:0.8rem;color:#555;font-weight:700;display:block;margin-bottom:0.45rem;letter-spacing:0.3px;}
+    .inp-row{display:flex;align-items:center;border:2px solid #f0f0f0;border-radius:12px;background:#fafafa;transition:all 0.2s;overflow:hidden;}
+    .inp-row:focus-within{border-color:var(--pk);background:white;box-shadow:0 0 0 4px rgba(226,19,110,0.08);}
+    .inp-row i{padding:0 1rem;color:#ddd;font-size:0.9rem;}
+    .inp-row input{flex:1;padding:0.9rem 0.8rem 0.9rem 0;border:none;background:transparent;font-family:'Hind Siliguri',sans-serif;font-size:0.98rem;outline:none;color:#333;}
+    .eye-btn{padding:0 1rem;background:none;border:none;color:#ccc;cursor:pointer;font-size:0.9rem;}
+    .login-btn{width:100%;padding:1rem;background:linear-gradient(135deg,var(--pk),var(--pk-d));color:white;border:none;border-radius:12px;font-family:'Hind Siliguri',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 5px 18px rgba(226,19,110,0.4);margin-top:0.5rem;}
+    .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(226,19,110,0.55);}
+    .login-error{display:none;margin-top:1rem;padding:0.7rem 1rem;background:#fff0f0;border-radius:10px;color:#e00;font-size:0.85rem;border:1px solid #ffcccc;}
+
+    /* ===== ADMIN PANEL ===== */
+    #adminPanel{display:none;}
+    .navbar{background:white;box-shadow:0 2px 12px rgba(0,0,0,0.06);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .nav-brand{display:flex;align-items:center;gap:0.6rem;font-size:1.05rem;font-weight:800;color:var(--pk);}
+    .nav-brand .dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+    .nav-right{display:flex;align-items:center;gap:0.7rem;}
+    .nav-pill{display:flex;align-items:center;gap:0.4rem;padding:0.45rem 1rem;border-radius:20px;border:1.5px solid;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:'Hind Siliguri',sans-serif;transition:all 0.2s;}
+    .pill-docs{border-color:#e0e0e0;background:white;color:#666;text-decoration:none;}
+    .pill-docs:hover{border-color:var(--pk);color:var(--pk);}
+    .pill-logout{border-color:#ffcccc;background:#fff5f5;color:#e00;}
+    .pill-logout:hover{background:#ffe0e0;}
+
+    .content{max-width:1120px;margin:0 auto;padding:1.5rem 1rem 3rem;}
+
+    /* Stats */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem;}
+    .stat-card{background:white;border-radius:16px;padding:1.3rem;box-shadow:0 2px 12px rgba(0,0,0,0.05);display:flex;align-items:center;gap:1rem;transition:transform 0.2s;}
+    .stat-card:hover{transform:translateY(-2px);}
+    .stat-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+    .ic-total{background:linear-gradient(135deg,#6c63ff,#a29bfe);color:white;}
+    .ic-done{background:linear-gradient(135deg,var(--green),#2ecc71);color:white;}
+    .ic-pend{background:linear-gradient(135deg,var(--yellow),#f1c40f);color:white;}
+    .ic-rev{background:linear-gradient(135deg,var(--pk),#ff6b9d);color:white;}
+    .stat-num{font-size:1.7rem;font-weight:800;color:#1a1a1a;line-height:1;}
+    .stat-lbl{font-size:0.76rem;color:#bbb;margin-top:0.2rem;font-weight:600;}
+
+    /* Tabs */
+    .tabs{display:flex;gap:0.4rem;margin-bottom:1.3rem;flex-wrap:wrap;}
+    .tab-btn{
+      display:flex;align-items:center;gap:0.4rem;
+      padding:0.6rem 1.2rem;border-radius:10px;border:1.5px solid #e8e8e8;
+      background:white;font-family:'Hind Siliguri',sans-serif;font-size:0.85rem;font-weight:700;
+      cursor:pointer;color:#888;transition:all 0.2s;
+    }
+    .tab-btn.active{background:var(--pk);border-color:var(--pk);color:white;box-shadow:0 4px 12px rgba(226,19,110,0.3);}
+    .tab-btn i{font-size:0.85rem;}
+    .tab-pane{display:none;}
+    .tab-pane.active{display:block;}
+
+    /* Section Cards */
+    .sec-card{background:white;border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,0.05);overflow:hidden;margin-bottom:1.5rem;}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;border-bottom:1px solid #f5f5f5;flex-wrap:wrap;gap:0.7rem;}
+    .sec-title{font-size:0.98rem;font-weight:800;color:#1a1a1a;display:flex;align-items:center;gap:0.5rem;}
+    .sec-title i{color:var(--pk);}
+
+    /* Settings */
+    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;padding:1.5rem;}
+    @media(max-width:560px){.settings-grid{grid-template-columns:1fr;}}
+    .num-field label{font-size:0.8rem;font-weight:700;color:#555;display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;}
+    .dot-bk{width:10px;height:10px;border-radius:50%;background:var(--pk);display:inline-block;}
+    .dot-ng{width:10px;height:10px;border-radius:50%;background:var(--ng);display:inline-block;}
+    .num-inp-row{display:flex;gap:0.5rem;}
+    .num-inp{flex:1;padding:0.8rem 1rem;border:2px solid #e8e8e8;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:0.95rem;color:#333;outline:none;transition:all 0.2s;}
+    .num-inp:focus{border-color:var(--pk);box-shadow:0 0 0 3px rgba(226,19,110,0.08);}
+    .save-btn{padding:0.8rem 1rem;border:none;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+    .save-bk{background:linear-gradient(135deg,var(--pk),var(--pk-d));color:white;box-shadow:0 3px 10px rgba(226,19,110,0.3);}
+    .save-ng{background:linear-gradient(135deg,var(--ng),#d44a15);color:white;box-shadow:0 3px 10px rgba(241,91,37,0.3);}
+    .save-btn:hover{transform:translateY(-1px);}
+    .save-ok{display:none;margin-top:0.5rem;font-size:0.8rem;color:var(--green);font-weight:700;}
+
+    /* Webhook Info Box */
+    .webhook-box{background:linear-gradient(135deg,#f8f0ff,#efe8ff);border-radius:14px;padding:1.2rem 1.5rem;margin:0 1.5rem 1.5rem;border:1px solid rgba(108,99,255,0.15);}
+    .webhook-label{font-size:0.8rem;font-weight:700;color:#6c63ff;display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;letter-spacing:0.3px;}
+    .webhook-url-row{display:flex;align-items:center;gap:0.5rem;}
+    .webhook-url{flex:1;background:white;border:1.5px solid rgba(108,99,255,0.2);border-radius:8px;padding:0.6rem 0.8rem;font-size:0.82rem;color:#333;font-family:monospace;word-break:break-all;}
+    .wh-copy-btn{padding:0.6rem 0.9rem;background:#6c63ff;color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:'Hind Siliguri',sans-serif;white-space:nowrap;transition:all 0.2s;}
+    .wh-copy-btn:hover{background:#5a52e0;}
+    .webhook-hint{font-size:0.78rem;color:#888;margin-top:0.6rem;line-height:1.5;}
+
+    /* Orders Table */
+    .filter-bar{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;}
+    .ftab{padding:0.38rem 0.9rem;border-radius:20px;border:1.5px solid #e5e5e5;background:white;font-family:'Hind Siliguri',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;color:#888;transition:all 0.2s;}
+    .ftab.active{background:var(--pk);border-color:var(--pk);color:white;}
+    .refresh-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid #e5e5e5;background:white;color:#888;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:0.9rem;}
+    .refresh-btn:hover{border-color:var(--pk);color:var(--pk);}
+    .auto-ref-toggle{display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:#888;cursor:pointer;user-select:none;}
+    .toggle-dot{width:32px;height:18px;border-radius:9px;background:#e5e5e5;position:relative;transition:background 0.2s;flex-shrink:0;}
+    .toggle-dot::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:white;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+    .auto-ref-toggle.on .toggle-dot{background:var(--green);}
+    .auto-ref-toggle.on .toggle-dot::after{transform:translateX(14px);}
+    .total-chip{background:#f0f0f0;color:#666;padding:0.25rem 0.7rem;border-radius:20px;font-size:0.78rem;font-weight:700;}
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    thead tr{background:#fafafa;}
+    th{padding:0.8rem 1rem;text-align:left;font-size:0.78rem;color:#aaa;font-weight:700;border-bottom:1px solid #f0f0f0;white-space:nowrap;letter-spacing:0.3px;}
+    td{padding:0.9rem 1rem;font-size:0.84rem;color:#333;border-bottom:1px solid #f8f8f8;vertical-align:middle;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:#fafafa;}
+    .badge{padding:0.25rem 0.7rem;border-radius:20px;font-size:0.74rem;font-weight:800;white-space:nowrap;}
+    .b-done{background:#e8f9f0;color:#27ae60;}
+    .b-pend{background:#fff9e0;color:#f39c12;}
+    .m-pill{padding:0.22rem 0.6rem;border-radius:6px;font-size:0.74rem;font-weight:800;}
+    .m-bk{background:#ffe0ee;color:var(--pk);}
+    .m-ng{background:#ffe8de;color:var(--ng);}
+    .trx-mono{font-family:monospace;font-size:0.8rem;color:#666;background:#f5f5f5;padding:0.15rem 0.5rem;border-radius:5px;}
+    .empty-state{text-align:center;padding:3.5rem;color:#ddd;}
+    .empty-state i{font-size:2.8rem;margin-bottom:0.8rem;display:block;}
+    .empty-state p{font-size:0.9rem;color:#ccc;}
+    .loader-cell{text-align:center;padding:3rem;color:#ccc;}
+    .spin{animation:spin 0.8s linear infinite;display:inline-block;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .pag{display:flex;gap:0.4rem;justify-content:center;padding:1rem;flex-wrap:wrap;}
+    .pag-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid #e5e5e5;background:white;font-family:'Hind Siliguri',sans-serif;color:#888;cursor:pointer;font-size:0.85rem;transition:all 0.2s;}
+    .pag-btn.active{background:var(--pk);border-color:var(--pk);color:white;}
+    .pag-btn:hover:not(.active){border-color:var(--pk);color:var(--pk);}
+
+    /* SMS Log */
+    .sms-item{padding:1rem 1.5rem;border-bottom:1px solid #f5f5f5;transition:background 0.15s;}
+    .sms-item:last-child{border-bottom:none;}
+    .sms-item:hover{background:#fafafa;}
+    .sms-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;gap:0.5rem;flex-wrap:wrap;}
+    .sms-sender{font-size:0.78rem;font-weight:700;color:#888;display:flex;align-items:center;gap:0.4rem;}
+    .sms-time{font-size:0.75rem;color:#ccc;}
+    .sms-trx{font-size:0.8rem;font-weight:700;color:#6c63ff;background:#f0edff;padding:0.15rem 0.6rem;border-radius:6px;font-family:monospace;}
+    .sms-amt{font-size:0.8rem;font-weight:700;color:var(--green);background:#f0fff4;padding:0.15rem 0.6rem;border-radius:6px;}
+    .sms-body{font-size:0.82rem;color:#666;line-height:1.5;background:#f9f9f9;padding:0.6rem 0.8rem;border-radius:8px;margin-top:0.4rem;font-family:monospace;word-break:break-all;}
+    .sms-matched{font-size:0.75rem;color:var(--green);display:flex;align-items:center;gap:0.3rem;margin-top:0.4rem;font-weight:700;}
+
+    /* Order Detail Modal */
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1rem;}
+    .modal-overlay.show{display:flex;}
+    .modal-card{background:white;border-radius:20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,0.3);animation:modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+    @keyframes modalIn{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+    .modal-head{padding:1.3rem 1.5rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;}
+    .modal-head h3{font-size:1rem;font-weight:800;color:#1a1a1a;}
+    .modal-close{width:32px;height:32px;border-radius:50%;border:none;background:#f5f5f5;color:#888;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+    .modal-close:hover{background:#ffe0ee;color:var(--pk);}
+    .modal-body{padding:1.5rem;}
+    .detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:0.7rem 0;border-bottom:1px solid #f5f5f5;gap:1rem;}
+    .detail-row:last-child{border-bottom:none;}
+    .detail-key{font-size:0.82rem;color:#bbb;font-weight:600;white-space:nowrap;}
+    .detail-val{font-size:0.88rem;color:#333;font-weight:700;text-align:right;word-break:break-all;}
+    .sms-raw{background:#f5f5f5;border-radius:10px;padding:0.8rem;font-size:0.78rem;color:#666;font-family:monospace;word-break:break-all;line-height:1.5;margin-top:0.5rem;}
+
+    .anim{animation:rowIn 0.3s ease;}
+    @keyframes rowIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="login-icon"><i class="fa-solid fa-user-shield"></i></div>
+    <h1>অ্যাডমিন প্যানেল</h1>
+    <p>শুধুমাত্র অনুমোদিত ব্যবহারকারীদের জন্য</p>
+    <div class="inp-group">
+      <label>পাসওয়ার্ড</label>
+      <div class="inp-row">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="pwdInput" placeholder="পাসওয়ার্ড দিন"/>
+        <button class="eye-btn" onclick="togglePwd()" id="eyeBtn"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket"></i> প্রবেশ করুন</button>
+    <div class="login-error" id="loginError">❌ পাসওয়ার্ড ভুল হয়েছে</div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="orderModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-receipt" style="color:var(--pk)"></i> অর্ডার বিস্তারিত</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fa-solid fa-user-shield"></i>
+      অ্যাডমিন ড্যাশবোর্ড
+      <span class="dot"></span>
+    </div>
+    <div class="nav-right">
+      <a href="/docs" class="nav-pill pill-docs" target="_blank"><i class="fa-solid fa-book"></i> ডকুমেন্টেশন</a>
+      <button class="nav-pill pill-logout" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-ic ic-total"><i class="fa-solid fa-layer-group"></i></div><div><div class="stat-num" id="sTotal">—</div><div class="stat-lbl">মোট অর্ডার</div></div></div>
+      <div class="stat-card"><div class="stat-ic ic-done"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-num" id="sDone">—</div><div class="stat-lbl">সম্পন্ন</div></div></div>
+      <div class="stat-card"><div class="stat-ic ic-pend"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="stat-num" id="sPend">—</div><div class="stat-lbl">অপেক্ষামান</div></div></div>
+      <div class="stat-card"><div class="stat-ic ic-rev"><i class="fa-solid fa-bangladeshi-taka-sign"></i></div><div><div class="stat-num" id="sRev">—</div><div class="stat-lbl">আয় (৳)</div></div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('orders',this)"><i class="fa-solid fa-table-list"></i> অর্ডার</button>
+      <button class="tab-btn" onclick="switchTab('sms',this)"><i class="fa-solid fa-sms"></i> SMS লগ</button>
+      <button class="tab-btn" onclick="switchTab('settings',this)"><i class="fa-solid fa-sliders"></i> সেটিংস</button>
+    </div>
+
+    <!-- Orders Tab -->
+    <div class="tab-pane active" id="tab-orders">
+      <div class="sec-card">
+        <div class="sec-head">
+          <div style="display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;">
+            <div class="sec-title"><i class="fa-solid fa-table-list"></i> অর্ডার তালিকা</div>
+            <span class="total-chip" id="totalChip">0 টি</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <div class="filter-bar">
+              <button class="ftab active" onclick="setFilter('all',this)">সব</button>
+              <button class="ftab" onclick="setFilter('pending',this)">অপেক্ষামান</button>
+              <button class="ftab" onclick="setFilter('completed',this)">সম্পন্ন</button>
+            </div>
+            <button class="refresh-btn" onclick="loadOrders(currentPage)" title="রিফ্রেশ"><i class="fa-solid fa-rotate-right"></i></button>
+            <label class="auto-ref-toggle" id="autoRefToggle" onclick="toggleAutoRef()">
+              <div class="toggle-dot"></div>
+              <span>অটো</span>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>অর্ডার আইডি</th>
+              <th>প্রোডাক্ট</th>
+              <th>পরিমাণ</th>
+              <th>মেথড</th>
+              <th>TRX ID</th>
+              <th>স্ট্যাটাস</th>
+              <th>তারিখ</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="pag" id="pagination"></div>
+      </div>
+    </div>
+
+    <!-- SMS Log Tab -->
+    <div class="tab-pane" id="tab-sms">
+      <div class="sec-card">
+        <div class="sec-head">
+          <div class="sec-title"><i class="fa-solid fa-sms"></i> SMS লগ</div>
+          <button class="refresh-btn" onclick="loadSmsLog()" title="রিফ্রেশ"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+        <div id="smsLogList">
+          <div class="loader-cell"><i class="fa-solid fa-circle-notch spin"></i> লোড হচ্ছে...</div>
+        </div>
+      </div>
+
+      <!-- Test Webhook -->
+      <div class="sec-card">
+        <div class="sec-head"><div class="sec-title"><i class="fa-solid fa-vial"></i> ওয়েবহুক টেস্ট</div></div>
+        <div style="padding:1.2rem 1.5rem;">
+          <p style="font-size:0.85rem;color:#888;margin-bottom:1rem;line-height:1.6;">একটি নমুনা SMS পাঠিয়ে ওয়েবহুক পরীক্ষা করুন:</p>
+          <div style="display:flex;flex-direction:column;gap:0.7rem;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;color:#555;display:block;margin-bottom:0.4rem;">SMS বার্তা</label>
+              <textarea id="testSmsBody" rows="3" style="width:100%;padding:0.8rem;border:2px solid #e8e8e8;border-radius:10px;font-family:monospace;font-size:0.85rem;outline:none;resize:vertical;color:#333;" placeholder="Tk 250 sent to 01812345678 from your account. TRX 8A1B2C3D"></textarea>
+            </div>
+            <button onclick="testWebhook()" style="display:flex;align-items:center;gap:0.5rem;padding:0.8rem 1.5rem;background:linear-gradient(135deg,#6c63ff,#a29bfe);color:white;border:none;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;width:fit-content;">
+              <i class="fa-solid fa-paper-plane"></i> পাঠান
+            </button>
+            <div id="testResult" style="display:none;padding:0.8rem;border-radius:10px;font-size:0.85rem;font-family:monospace;word-break:break-all;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-pane" id="tab-settings">
+      <div class="sec-card">
+        <div class="sec-head"><div class="sec-title"><i class="fa-solid fa-mobile-screen-button"></i> পেমেন্ট নাম্বার</div></div>
+        <div class="settings-grid">
+          <div class="num-field">
+            <label><span class="dot-bk"></span> বিকাশ নাম্বার</label>
+            <div class="num-inp-row">
+              <input class="num-inp" id="bkashNumInput" type="text" placeholder="01712-345678"/>
+              <button class="save-btn save-bk" onclick="saveNum('bkash')"><i class="fa-solid fa-floppy-disk"></i></button>
+            </div>
+            <div class="save-ok" id="bkashOk"><i class="fa-solid fa-check"></i> সেভ হয়েছে!</div>
+          </div>
+          <div class="num-field">
+            <label><span class="dot-ng"></span> নগদ নাম্বার</label>
+            <div class="num-inp-row">
+              <input class="num-inp" id="nagadNumInput" type="text" placeholder="01812-345678"/>
+              <button class="save-btn save-ng" onclick="saveNum('nagad')"><i class="fa-solid fa-floppy-disk"></i></button>
+            </div>
+            <div class="save-ok" id="nagadOk"><i class="fa-solid fa-check"></i> সেভ হয়েছে!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Webhook URL -->
+      <div class="sec-card">
+        <div class="sec-head"><div class="sec-title"><i class="fa-solid fa-webhook"></i> SMS Webhook URL</div></div>
+        <div class="webhook-box">
+          <div class="webhook-label"><i class="fa-solid fa-link"></i> এই URL এ SMS ফরওয়ার্ড করুন</div>
+          <div class="webhook-url-row">
+            <div class="webhook-url" id="webhookUrl">লোড হচ্ছে...</div>
+            <button class="wh-copy-btn" onclick="copyWebhook()"><i class="fa-regular fa-copy"></i> কপি</button>
+          </div>
+          <div class="webhook-hint">📱 SMS Forwarder অ্যাপে এই URL টি ব্যবহার করুন। বিস্তারিত সেটআপ গাইডের জন্য <a href="/docs#sms" style="color:#6c63ff;font-weight:700" target="_blank">এখানে ক্লিক করুন</a>।</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let token = '', currentFilter = 'all', currentPage = 1;
+  let autoRefInterval = null, autoRefOn = false;
+
+  function togglePwd() {
+    const inp = document.getElementById('pwdInput');
+    const icon = document.getElementById('eyeIcon');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+  }
+
+  async function doLogin() {
+    const pwd = document.getElementById('pwdInput').value;
+    if (!pwd) return;
+    const res = await fetch('/api/admin/orders?limit=1', { headers: {'Authorization':'Bearer '+pwd} });
+    if (res.ok) {
+      token = pwd;
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+      setWebhookUrl();
+      loadConfig();
+      loadOrders(1);
+      loadGlobalStats();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    token = '';
+    if (autoRefInterval) clearInterval(autoRefInterval);
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('loginWrap').style.display = 'flex';
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('loginError').style.display = 'none';
+  }
+
+  document.getElementById('pwdInput').addEventListener('keypress', e => { if (e.key==='Enter') doLogin(); });
+
+  function setWebhookUrl() {
+    const url = window.location.origin + '/api/webhook/sms';
+    document.getElementById('webhookUrl').textContent = url;
+  }
+
+  function copyWebhook() {
+    const url = window.location.origin + '/api/webhook/sms';
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = event.currentTarget;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> কপি হয়েছে!';
+      setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> কপি'; }, 2000);
+    }).catch(() => {});
+  }
+
+  async function loadConfig() {
+    try {
+      const r = await fetch('/api/config');
+      const d = await r.json();
+      if (d.bkash) document.getElementById('bkashNumInput').value = d.bkash;
+      if (d.nagad) document.getElementById('nagadNumInput').value = d.nagad;
+    } catch {}
+  }
+
+  async function saveNum(which) {
+    const val = document.getElementById(which==='bkash' ? 'bkashNumInput' : 'nagadNumInput').value.trim();
+    if (!val) return;
+    const body = which==='bkash' ? {bkash_number:val} : {nagad_number:val};
+    try {
+      const r = await fetch('/api/admin/update-config', {
+        method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body:JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (d.success) {
+        const el = document.getElementById(which+'Ok');
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display='none'; }, 2500);
+      }
+    } catch {}
+  }
+
+  async function loadGlobalStats() {
+    try {
+      const r = await fetch('/api/admin/orders?limit=1000', { headers:{'Authorization':'Bearer '+token} });
+      const d = await r.json();
+      if (d.success) {
+        const orders = d.orders;
+        document.getElementById('sTotal').textContent = d.total;
+        document.getElementById('sDone').textContent = orders.filter(o=>o.status==='completed').length;
+        document.getElementById('sPend').textContent = orders.filter(o=>o.status==='pending').length;
+        const rev = orders.filter(o=>o.status==='completed').reduce((s,o)=>s+parseFloat(o.amount),0);
+        document.getElementById('sRev').textContent = rev.toFixed(0);
+      }
+    } catch {}
+  }
+
+  async function loadOrders(page=1) {
+    currentPage = page;
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = `<tr><td colspan="8" class="loader-cell"><i class="fa-solid fa-circle-notch spin"></i> লোড হচ্ছে...</td></tr>`;
+    const st = currentFilter!=='all' ? `&status=${currentFilter}` : '';
+    try {
+      const r = await fetch(`/api/admin/orders?page=${page}&limit=15${st}`, { headers:{'Authorization':'Bearer '+token} });
+      const d = await r.json();
+      if (d.success) {
+        renderOrders(d.orders);
+        renderPag(d.total, page, d.limit);
+        document.getElementById('totalChip').textContent = d.total + ' টি';
+        loadGlobalStats();
+      }
+    } catch { tbody.innerHTML = `<tr><td colspan="8" class="loader-cell">লোড ব্যর্থ</td></tr>`; }
+  }
+
+  function renderOrders(orders) {
+    const tbody = document.getElementById('tableBody');
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fa-solid fa-inbox"></i><p>কোনো অর্ডার নেই</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = orders.map(o => {
+      const dt = new Date(o.created_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      const status = o.status==='completed'
+        ? '<span class="badge b-done">✅ সম্পন্ন</span>'
+        : '<span class="badge b-pend">⏳ অপেক্ষামান</span>';
+      const method = o.payment_method==='bkash'
+        ? '<span class="m-pill m-bk">bKash</span>'
+        : '<span class="m-pill m-ng">Nagad</span>';
+      const trx = o.matched_trx_id || o.submitted_trx_id;
+      return `<tr class="anim">
+        <td><strong style="font-family:monospace;font-size:0.8rem">${o.order_id}</strong></td>
+        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.product_name||'—'}</td>
+        <td><strong>৳${parseFloat(o.amount).toFixed(2)}</strong></td>
+        <td>${method}</td>
+        <td>${trx ? `<span class="trx-mono">${trx}</span>` : '—'}</td>
+        <td>${status}</td>
+        <td style="font-size:0.76rem;color:#bbb">${dt}</td>
+        <td><button onclick='showOrderDetail(${JSON.stringify(o)})' style="background:none;border:none;color:#6c63ff;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;" title="বিস্তারিত"><i class="fa-solid fa-circle-info"></i></button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderPag(total, page, limit) {
+    const pages = Math.ceil(total/limit);
+    const el = document.getElementById('pagination');
+    if (pages<=1){el.innerHTML='';return;}
+    let html='';
+    for (let i=1;i<=pages;i++) html+=`<button class="pag-btn ${i===page?'active':''}" onclick="loadOrders(${i})">${i}</button>`;
+    el.innerHTML=html;
+  }
+
+  function setFilter(f, btn) {
+    currentFilter=f;
+    document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    loadOrders(1);
+  }
+
+  function toggleAutoRef() {
+    autoRefOn = !autoRefOn;
+    const el = document.getElementById('autoRefToggle');
+    el.classList.toggle('on', autoRefOn);
+    if (autoRefOn) { autoRefInterval = setInterval(()=>loadOrders(currentPage), 5000); }
+    else { clearInterval(autoRefInterval); autoRefInterval=null; }
+  }
+
+  function showOrderDetail(o) {
+    const dt = new Date(o.created_at).toLocaleString('bn-BD',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const status = o.status==='completed' ? '<span class="badge b-done">✅ সম্পন্ন</span>' : '<span class="badge b-pend">⏳ অপেক্ষামান</span>';
+    document.getElementById('modalBody').innerHTML = `
+      <div class="detail-row"><span class="detail-key">অর্ডার আইডি</span><span class="detail-val" style="font-family:monospace">${o.order_id}</span></div>
+      <div class="detail-row"><span class="detail-key">প্রোডাক্ট</span><span class="detail-val">${o.product_name||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">পরিমাণ</span><span class="detail-val" style="color:var(--pk)">৳ ${parseFloat(o.amount).toFixed(2)}</span></div>
+      <div class="detail-row"><span class="detail-key">মেথড</span><span class="detail-val">${o.payment_method==='bkash'?'bKash':'নগদ'}</span></div>
+      <div class="detail-row"><span class="detail-key">জমা TRX ID</span><span class="detail-val" style="font-family:monospace">${o.submitted_trx_id||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">ম্যাচড TRX ID</span><span class="detail-val" style="font-family:monospace;color:var(--green)">${o.matched_trx_id||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">স্ট্যাটাস</span><span class="detail-val">${status}</span></div>
+      <div class="detail-row"><span class="detail-key">তারিখ</span><span class="detail-val">${dt}</span></div>
+      ${o.sms_data ? `<div class="detail-row" style="flex-direction:column;gap:0.4rem"><span class="detail-key">SMS বার্তা</span><div class="sms-raw">${o.sms_data}</div></div>` : ''}
+    `;
+    document.getElementById('orderModal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('orderModal').classList.remove('show');
+  }
+
+  async function loadSmsLog() {
+    const el = document.getElementById('smsLogList');
+    el.innerHTML = '<div class="loader-cell"><i class="fa-solid fa-circle-notch spin"></i> লোড হচ্ছে...</div>';
+    try {
+      const r = await fetch('/api/admin/sms-log?limit=30', { headers:{'Authorization':'Bearer '+token} });
+      const d = await r.json();
+      if (d.success && d.logs.length) {
+        el.innerHTML = d.logs.map(s => {
+          const dt = new Date(s.received_at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+          return `<div class="sms-item">
+            <div class="sms-top">
+              <span class="sms-sender"><i class="fa-solid fa-mobile-screen"></i> ${s.sender||'অজানা প্রেরক'}</span>
+              <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap">
+                ${s.extracted_trx_id ? `<span class="sms-trx">TRX: ${s.extracted_trx_id}</span>` : ''}
+                ${s.extracted_amount ? `<span class="sms-amt">৳ ${s.extracted_amount}</span>` : ''}
+                <span class="sms-time">${dt}</span>
+              </div>
+            </div>
+            <div class="sms-body">${s.raw_message}</div>
+            ${s.matched_order_id ? `<div class="sms-matched"><i class="fa-solid fa-link"></i> অর্ডার ম্যাচ: ${s.matched_order_id}</div>` : ''}
+          </div>`;
+        }).join('');
+      } else if (d.success) {
+        el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-comment-slash"></i><p>কোনো SMS লগ নেই</p></div>';
+      } else {
+        el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-database"></i><p>ডেটাবেজ সংযুক্ত নেই</p></div>';
+      }
+    } catch { el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><p>লোড ব্যর্থ হয়েছে</p></div>'; }
+  }
+
+  async function testWebhook() {
+    const msg = document.getElementById('testSmsBody').value.trim();
+    if (!msg) return;
+    const res = document.getElementById('testResult');
+    res.style.display = 'block'; res.style.background = '#f5f5f5'; res.textContent = 'পাঠানো হচ্ছে...';
+    try {
+      const r = await fetch('/api/webhook/sms', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({message: msg, sender: 'TEST'})
+      });
+      const d = await r.json();
+      res.style.background = d.success ? '#f0fff4' : '#fff5f5';
+      res.style.color = d.success ? '#27ae60' : '#c00';
+      res.textContent = JSON.stringify(d, null, 2);
+    } catch (e) {
+      res.style.background = '#fff5f5'; res.style.color = '#c00';
+      res.textContent = 'ত্রুটি: ' + e.message;
+    }
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+name).classList.add('active');
+    if (name==='sms') loadSmsLog();
+  }
+</script>
+</body>
+</html>

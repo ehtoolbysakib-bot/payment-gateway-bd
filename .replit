@@ -1,0 +1,43 @@
+modules = ["web", "nodejs-18", "nix"]
+[nix]
+channel = "stable-25_05"
+
+[agent]
+expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm install --prefer-offline 2>/dev/null; node app.js"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[userenv]
+
+[userenv.development]
+ADMIN_TOKEN = "Sakib@7890"
+ALLOWED_ORIGINS = "*"
+BKASH_NUMBER = "01712345678"
+NAGAD_NUMBER = "01812345678"
+BASE_URL = "http://localhost:5000"
